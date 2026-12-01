@@ -234,6 +234,9 @@ function runDualWorkerCoordinator(wasmPath: string, extraArgs: string[]): void {
 
       const kind = classifyLspMethod(msg.method);
       if (kind === "Control") {
+        if (msg.method === "shutdown" || msg.method === "exit") {
+          isShuttingDown = true;
+        }
         if (msg.id !== undefined && msg.id !== null) {
           suppressedControlReplies.set(msg.id, 2);
         }
@@ -298,6 +301,25 @@ function runDualWorkerCoordinator(wasmPath: string, extraArgs: string[]): void {
     writeFrameAtomic(process.stdout, body);
   };
 
+  let isShuttingDown = false;
+
+  const rejectPendingForWorker = (role: WorkerRole, message: string): void => {
+    for (const [id, owner] of pendingClientRequests.entries()) {
+      if (owner === role) {
+        pendingClientRequests.delete(id);
+        const errFrame = Buffer.from(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32603, message },
+          }),
+          "utf8",
+        );
+        writeFrameAtomic(process.stdout, errFrame);
+      }
+    }
+  };
+
   process.stdin.on("data", (chunk: Buffer) => {
     for (const body of clientParser.push(chunk)) {
       handleClientFrame(body);
@@ -305,6 +327,7 @@ function runDualWorkerCoordinator(wasmPath: string, extraArgs: string[]): void {
   });
 
   process.stdin.on("end", () => {
+    isShuttingDown = true;
     interactive.stdin?.end();
     heavy.stdin?.end();
     refs.stdin?.end();
@@ -347,6 +370,16 @@ function runDualWorkerCoordinator(wasmPath: string, extraArgs: string[]): void {
     } else if (signal) {
       process.stderr.write(`classic-asp-lsp heavy worker exited on signal ${signal}\n`);
     }
+    if (!isShuttingDown && ((code !== 0 && code !== null) || signal !== null)) {
+      rejectPendingForWorker("heavy", "classic-asp-lsp heavy worker exited unexpectedly");
+      if (!interactive.killed) {
+        interactive.kill();
+      }
+      if (!refs.killed) {
+        refs.kill();
+      }
+      process.exit(1);
+    }
   });
 
   refs.on("exit", (code, signal) => {
@@ -354,6 +387,16 @@ function runDualWorkerCoordinator(wasmPath: string, extraArgs: string[]): void {
       process.stderr.write(`classic-asp-lsp refs worker exited with code ${code}\n`);
     } else if (signal) {
       process.stderr.write(`classic-asp-lsp refs worker exited on signal ${signal}\n`);
+    }
+    if (!isShuttingDown && ((code !== 0 && code !== null) || signal !== null)) {
+      rejectPendingForWorker("refs", "classic-asp-lsp refs worker exited unexpectedly");
+      if (!interactive.killed) {
+        interactive.kill();
+      }
+      if (!heavy.killed) {
+        heavy.kill();
+      }
+      process.exit(1);
     }
   });
 }

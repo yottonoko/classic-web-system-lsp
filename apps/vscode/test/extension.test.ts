@@ -95,7 +95,7 @@ describe("extension manifest & localization", () => {
   );
 
   it("registers classic-asp and vbscript languages and grammars", () => {
-    expect(pkg.version).toBe("0.12.12");
+    expect(pkg.version).toBe("0.12.13");
     const langIds = pkg.contributes.languages.map((l: { id: string }) => l.id);
     expect(langIds).toEqual(["classic-asp", "vbscript"]);
     for (const grammar of pkg.contributes.grammars) {
@@ -217,5 +217,15 @@ describe("formatIndexProgressStatus", () => {
       text: "",
       tooltip: "",
     });
+  });
+
+  it("configures lineComment for vbscript", () => {
+    const cfg = JSON.parse(
+      fs.readFileSync(
+        path.resolve(__dirname, "..", "vbscript-language-configuration.json"),
+        "utf8",
+      ),
+    ) as { comments?: { lineComment?: string } };
+    expect(cfg.comments?.lineComment).toBe("'");
   });
 });

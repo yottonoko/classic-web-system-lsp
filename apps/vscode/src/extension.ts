@@ -39,6 +39,7 @@ interface LspLocation {
 let client: LanguageClient | undefined;
 let outputChannel: vscode.LogOutputChannel | undefined;
 let indexStatusBarItem: vscode.StatusBarItem | undefined;
+let langStatusItem: vscode.LanguageStatusItem | undefined;
 let isStoppingClient = false;
 const restartPolicy = createRestartPolicy();
 
@@ -61,6 +62,10 @@ function buildServerOptions(context: vscode.ExtensionContext): ServerOptions {
     // Ignore if global storage directory is not writable.
   }
 
+  if (langStatusItem) {
+    langStatusItem.text =
+      resolved.kind === "wasm" ? "Classic ASP LSP (WASM)" : "Classic ASP LSP (Native)";
+  }
   if (resolved.kind === "wasm") {
     const runnerPath = path.join(context.extensionPath, "dist", "wasm-runner.js");
     const preopens = (vscode.workspace.workspaceFolders ?? [])
@@ -104,6 +109,8 @@ async function startClient(context: vscode.ExtensionContext): Promise<void> {
     documentSelector: [
       { scheme: "file", language: "classic-asp" },
       { scheme: "file", language: "vbscript" },
+      { scheme: "untitled", language: "classic-asp" },
+      { scheme: "untitled", language: "vbscript" },
       { scheme: "file", pattern: "**/*.{asp,asa,inc,vbs,vba,bas,cls,frm}" },
     ],
     initializationOptions: {
@@ -236,7 +243,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   indexStatusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   context.subscriptions.push(indexStatusBarItem);
 
+  const langStatus = vscode.languages.createLanguageStatusItem("classic-asp-lsp.status", [
+    { language: "classic-asp" },
+    { language: "vbscript" },
+  ]);
+  langStatus.name = "Classic ASP LSP";
+  langStatus.text = "Classic ASP LSP";
+  langStatus.command = {
+    title: "Restart Server",
+    command: "aspLsp.restartServer",
+  };
+  langStatusItem = langStatus;
+
   context.subscriptions.push(
+    langStatus,
+    vscode.workspace.onDidChangeWorkspaceFolders(async () => {
+      if (client !== undefined) {
+        await stopClient();
+        await startClient(context);
+      }
+    }),
     vscode.commands.registerCommand("aspLsp.restartServer", async () => {
       await stopClient();
       await startClient(context);
