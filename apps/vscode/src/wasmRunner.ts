@@ -24,6 +24,11 @@ const REFS_METHODS = new Set<string>([
   "textDocument/codeLens",
   "codeLens/resolve",
   "textDocument/references",
+  "textDocument/implementation",
+  "callHierarchy/incomingCalls",
+  "callHierarchy/outgoingCalls",
+  "typeHierarchy/supertypes",
+  "typeHierarchy/subtypes",
 ]);
 
 const HEAVY_METHODS = new Set<string>([
@@ -43,6 +48,7 @@ const HEAVY_METHODS = new Set<string>([
   "textDocument/diagnostic",
   "workspace/symbol",
   "workspace/diagnostic",
+  "workspace/willRenameFiles",
 ]);
 
 /**
