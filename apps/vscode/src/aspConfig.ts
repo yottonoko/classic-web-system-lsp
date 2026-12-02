@@ -58,6 +58,9 @@ export interface AspLspSettings {
     excludes: string[];
     respectGitIgnore: boolean;
   };
+  com: {
+    typeLibPaths: string[];
+  };
   lint: AspLspLintSettings;
 }
 
@@ -91,6 +94,9 @@ export function readAspLspSettings(section = "aspLsp"): AspLspSettings {
       includes: cfg.get<string[]>("workspace.includes", ["**/*.{asp,asa,inc,vbs}"]),
       excludes: cfg.get<string[]>("workspace.excludes", []),
       respectGitIgnore: cfg.get<boolean>("workspace.respectGitIgnore", false),
+    },
+    com: {
+      typeLibPaths: cfg.get<string[]>("com.typeLibPaths", []),
     },
     lint: {
       enabled: cfg.get<boolean>("lint.enabled", true),
