@@ -1,7 +1,7 @@
 {
   "name": "classic-asp-lsp",
   "displayName": "Classic ASP LSP",
-  "version": "0.12.14",
+  "version": "0.12.15",
   "private": true,
   "description": "%extension.description%",
   "categories": [
@@ -292,6 +292,14 @@
           "type": "boolean",
           "default": false,
           "description": "%config.workspace.respectGitIgnore.description%"
+        },
+        "aspLsp.com.typeLibPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "%config.com.typeLibPaths.description%"
         },
         "aspLsp.lint.enabled": {
           "type": "boolean",

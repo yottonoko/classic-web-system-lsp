@@ -40,5 +40,6 @@
   "config.lint.rules.vb.option-explicit.description": "Severity override for `vb/option-explicit` (missing `Option Explicit`).",
   "config.lint.rules.vb.unused-var.description": "Severity override for `vb/unused-var` (declared but unused variable).",
   "config.lint.rules.vb.goto-legacy.description": "Severity override for `vb/goto-legacy` (`On Error GoTo` / legacy label usage).",
+  "config.com.typeLibPaths.description": "Additional COM `.dll`, `.ocx`, or `.tlb` files or directories to inspect for `CreateObject(\"...\")` completion, hover, and signature help.",
   "config.trace.server.description": "Trace communication between VS Code and the Classic ASP language server."
 }

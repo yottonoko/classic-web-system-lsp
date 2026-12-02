@@ -68,9 +68,20 @@ function buildServerOptions(context: vscode.ExtensionContext): ServerOptions {
   }
   if (resolved.kind === "wasm") {
     const runnerPath = path.join(context.extensionPath, "dist", "wasm-runner.js");
-    const preopens = (vscode.workspace.workspaceFolders ?? [])
-      .map((f) => f.uri.fsPath)
-      .join(path.delimiter);
+    const preopenDirs = new Set<string>();
+    for (const f of vscode.workspace.workspaceFolders ?? []) {
+      preopenDirs.add(f.uri.fsPath);
+    }
+    const typeLibPaths = vscode.workspace
+      .getConfiguration("aspLsp")
+      .get<string[]>("com.typeLibPaths", []);
+    for (const p of typeLibPaths) {
+      const trimmed = p.trim();
+      if (!trimmed) continue;
+      preopenDirs.add(trimmed);
+      preopenDirs.add(path.dirname(trimmed));
+    }
+    const preopens = Array.from(preopenDirs).join(path.delimiter);
     const exec = {
       command: process.execPath,
       args: ["--no-warnings", runnerPath, resolved.wasmPath, ...resolved.args],

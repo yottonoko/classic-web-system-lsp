@@ -40,5 +40,6 @@
   "config.lint.rules.vb.option-explicit.description": "`vb/option-explicit`（`Option Explicit` の欠落）の重大度上書き。",
   "config.lint.rules.vb.unused-var.description": "`vb/unused-var`（宣言済み未使用変数）の重大度上書き。",
   "config.lint.rules.vb.goto-legacy.description": "`vb/goto-legacy`（`On Error GoTo` 等のレガシー構文）の重大度上書き。",
+  "config.com.typeLibPaths.description": "`CreateObject(\"...\")` の補完・ホバー・シグネチャヘルプで読み込む追加の COM `.dll` / `.ocx` / `.tlb` ファイルまたはディレクトリのパス一覧。",
   "config.trace.server.description": "VS Code と Classic ASP 言語サーバー間の通信トレースレベル。"
 }
