@@ -41,6 +41,7 @@ let outputChannel: vscode.LogOutputChannel | undefined;
 let indexStatusBarItem: vscode.StatusBarItem | undefined;
 let langStatusItem: vscode.LanguageStatusItem | undefined;
 let isStoppingClient = false;
+let activeServerIsWasm = false;
 const restartPolicy = createRestartPolicy();
 
 function toVscodePosition(pos: LspPosition): vscode.Position {
@@ -66,6 +67,7 @@ function buildServerOptions(context: vscode.ExtensionContext): ServerOptions {
     langStatusItem.text =
       resolved.kind === "wasm" ? "Classic ASP LSP (WASM)" : "Classic ASP LSP (Native)";
   }
+  activeServerIsWasm = resolved.kind === "wasm";
   if (resolved.kind === "wasm") {
     const runnerPath = path.join(context.extensionPath, "dist", "wasm-runner.js");
     const preopenDirs = new Set<string>();
@@ -269,7 +271,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   context.subscriptions.push(
     langStatus,
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
-      if (client !== undefined) {
+      if (client !== undefined && activeServerIsWasm) {
         await stopClient();
         await startClient(context);
       }
