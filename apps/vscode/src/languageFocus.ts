@@ -306,6 +306,28 @@ export function computeDimSpansFromRegions(
   return dimmed;
 }
 
+export function computeFocusSpansFromRegions(
+  regions: readonly LanguageSpan[],
+  activeLang: AspLanguageKind | null,
+): Array<{ start: number; end: number }> {
+  if (activeLang === null) {
+    return [];
+  }
+  const focused: Array<{ start: number; end: number }> = [];
+  for (const r of regions) {
+    if (r.lang !== activeLang) {
+      continue;
+    }
+    const prev = focused[focused.length - 1];
+    if (prev && prev.end === r.start) {
+      prev.end = r.end;
+    } else {
+      focused.push({ start: r.start, end: r.end });
+    }
+  }
+  return focused;
+}
+
 export function computeDimSpans(
   text: string,
   mode: AspLanguageFocusMode,
