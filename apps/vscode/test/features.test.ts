@@ -306,4 +306,23 @@ describe("ASP language focus / dim regions", () => {
     expect(autoJsDim.every((s) => !html.slice(s.start, s.end).includes("doSave"))).toBe(true);
     expect(autoJsDim.some((s) => html.slice(s.start, s.end).includes("color:red"))).toBe(true);
   });
+
+  it("classifies #include, METADATA, and <object runat='server'> as vb", () => {
+    const asp = [
+      '<!--#include file="common.inc"-->',
+      '<!--METADATA TYPE="typelib" NAME="ADODB"-->',
+      '<object runat="server" id="conn" progid="ADODB.Connection"></object>',
+      '<object data="movie.swf"></object>',
+    ].join("\n");
+    const regions = classifyAspLanguageRegions(asp).map((r) => ({
+      lang: r.lang,
+      text: asp.slice(r.start, r.end),
+    }));
+    expect(regions.some((r) => r.lang === "vb" && r.text.includes("#include"))).toBe(true);
+    expect(regions.some((r) => r.lang === "vb" && r.text.includes("METADATA"))).toBe(true);
+    expect(regions.some((r) => r.lang === "vb" && r.text.includes('runat="server"'))).toBe(true);
+    expect(regions.some((r) => r.lang === "html" && r.text.includes('data="movie.swf"'))).toBe(
+      true,
+    );
+  });
 });
