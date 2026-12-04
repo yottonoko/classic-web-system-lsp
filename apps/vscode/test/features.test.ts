@@ -1,7 +1,11 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { classifyAspLanguageRegions, computeDimSpans } from "../src/languageFocus.js";
+import {
+  classifyAspLanguageRegions,
+  computeDimSpans,
+  languageAtOffset,
+} from "../src/languageFocus.js";
 import { findAutoCloseTagName } from "../src/autoCloseTag.js";
 import { classifyLspMethod, FrameParser } from "../src/wasmRunner.js";
 
@@ -283,5 +287,23 @@ describe("ASP language focus / dim regions", () => {
     expect(regions.some((r) => r.lang === "js" && r.text === "doSave(")).toBe(true);
     expect(regions.some((r) => r.lang === "vb" && r.text === "<%= id %>")).toBe(true);
     expect(regions.some((r) => r.lang === "css" && r.text === "color:red")).toBe(true);
+  });
+
+  it("auto-focuses the language at the cursor offset", () => {
+    const html = '<button onclick="doSave(<%= id %>)" style="color:red">Save</button>';
+    const regions = classifyAspLanguageRegions(html);
+    const jsOff = html.indexOf("doSave");
+    const vbOff = html.indexOf("id");
+    const cssOff = html.indexOf("color");
+    const htmlOff = html.indexOf(">Save") + 1;
+
+    expect(languageAtOffset(regions, jsOff)).toBe("js");
+    expect(languageAtOffset(regions, vbOff)).toBe("vb");
+    expect(languageAtOffset(regions, cssOff)).toBe("css");
+    expect(languageAtOffset(regions, htmlOff)).toBe("html");
+
+    const autoJsDim = computeDimSpans(html, "auto", jsOff);
+    expect(autoJsDim.every((s) => !html.slice(s.start, s.end).includes("doSave"))).toBe(true);
+    expect(autoJsDim.some((s) => html.slice(s.start, s.end).includes("color:red"))).toBe(true);
   });
 });

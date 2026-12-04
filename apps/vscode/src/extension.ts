@@ -13,7 +13,14 @@ import { readAspLspSettings } from "./aspConfig.js";
 import { findAutoCloseTagName } from "./autoCloseTag.js";
 import { clearCacheFiles, pruneCacheDir } from "./cacheManager.js";
 import { formatIndexProgressStatus, type IndexProgressParams } from "./indexStatus.js";
-import { type AspLanguageFocusMode, computeDimSpans } from "./languageFocus.js";
+import {
+  type AspLanguageFocusMode,
+  type AspLanguageKind,
+  type LanguageSpan,
+  classifyAspLanguageRegions,
+  computeDimSpansFromRegions,
+  languageAtOffset,
+} from "./languageFocus.js";
 import { createRestartPolicy } from "./restartPolicy.js";
 import { resolveAspLspServer } from "./serverPath.js";
 
@@ -49,15 +56,52 @@ let dimDecorationType: vscode.TextEditorDecorationType | undefined;
 let focusStatusBarItem: vscode.StatusBarItem | undefined;
 let focusUpdateTimer: ReturnType<typeof setTimeout> | undefined;
 
+const regionCache = new WeakMap<
+  vscode.TextDocument,
+  { version: number; regions: LanguageSpan[] }
+>();
+const lastEditorFocusState = new WeakMap<
+  vscode.TextEditor,
+  { version: number; lang: AspLanguageKind | null }
+>();
+
+function getCachedRegions(document: vscode.TextDocument): LanguageSpan[] {
+  const cached = regionCache.get(document);
+  if (cached && cached.version === document.version) {
+    return cached.regions;
+  }
+  const regions = classifyAspLanguageRegions(document.getText());
+  regionCache.set(document, { version: document.version, regions });
+  return regions;
+}
+
+function resolveTargetLanguage(editor: vscode.TextEditor): AspLanguageKind | null {
+  if (editor.document.languageId !== "classic-asp" || currentFocusMode === "all") {
+    return null;
+  }
+  if (currentFocusMode === "auto") {
+    const regions = getCachedRegions(editor.document);
+    return languageAtOffset(regions, editor.document.offsetAt(editor.selection.active));
+  }
+  return currentFocusMode;
+}
+
 function applyLanguageFocusToEditor(editor: vscode.TextEditor): void {
   if (!dimDecorationType) {
     return;
   }
-  if (editor.document.languageId !== "classic-asp" || currentFocusMode === "all") {
+  const targetLang = resolveTargetLanguage(editor);
+  const prev = lastEditorFocusState.get(editor);
+  if (prev && prev.version === editor.document.version && prev.lang === targetLang) {
+    return;
+  }
+  lastEditorFocusState.set(editor, { version: editor.document.version, lang: targetLang });
+  if (targetLang === null) {
     editor.setDecorations(dimDecorationType, []);
     return;
   }
-  const spans = computeDimSpans(editor.document.getText(), currentFocusMode);
+  const regions = getCachedRegions(editor.document);
+  const spans = computeDimSpansFromRegions(regions, targetLang);
   const ranges = spans.map(
     (s) => new vscode.Range(editor.document.positionAt(s.start), editor.document.positionAt(s.end)),
   );
@@ -73,13 +117,18 @@ function updateFocusStatusBar(): void {
     focusStatusBarItem.hide();
     return;
   }
-  const labelMap: Record<Exclude<AspLanguageFocusMode, "all">, string> = {
+  const labelMap: Record<AspLanguageKind, string> = {
     vb: "VBScript",
     html: "HTML",
     js: "JS",
     css: "CSS",
   };
-  focusStatusBarItem.text = `$(filter) ASP: ${labelMap[currentFocusMode]}`;
+  if (currentFocusMode === "auto") {
+    const lang = resolveTargetLanguage(active) ?? "html";
+    focusStatusBarItem.text = `$(filter) ASP: Auto (${labelMap[lang]})`;
+  } else {
+    focusStatusBarItem.text = `$(filter) ASP: ${labelMap[currentFocusMode]}`;
+  }
   focusStatusBarItem.show();
 }
 
@@ -333,6 +382,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.window.onDidChangeVisibleTextEditors(() => {
       applyLanguageFocusToVisibleEditors();
     }),
+    vscode.window.onDidChangeTextEditorSelection((event) => {
+      if (currentFocusMode === "auto" && event.textEditor.document.languageId === "classic-asp") {
+        applyLanguageFocusToEditor(event.textEditor);
+        updateFocusStatusBar();
+      }
+    }),
     vscode.workspace.onDidChangeTextDocument((event) => {
       if (currentFocusMode === "all" || event.document.languageId !== "classic-asp") {
         return;
@@ -356,6 +411,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           label: isJa ? "すべて通常表示" : "All (Normal)",
           description: isJa ? "すべての言語を通常表示" : "Show all languages normally",
           mode: "all",
+        },
+        {
+          label: isJa ? "自動（カーソル位置の言語）" : "Auto (Cursor Language)",
+          description: isJa
+            ? "カーソルがある言語を自動で通常表示"
+            : "Automatically focus the language at the cursor",
+          mode: "auto",
         },
         {
           label: "VBScript",
