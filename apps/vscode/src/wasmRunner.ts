@@ -186,7 +186,12 @@ function spawnWorkerProcess(wasmPath: string, extraArgs: string[]): ChildProcess
     ["--no-warnings", entryScript, "--worker", wasmPath, ...extraArgs],
     {
       stdio: ["pipe", "pipe", "inherit"],
-      env: process.env,
+      windowsHide: true,
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: "1",
+        ELECTRON_NO_ASAR: "1",
+      },
     },
   );
 }
@@ -354,6 +359,47 @@ function runDualWorkerCoordinator(wasmPath: string, extraArgs: string[]): void {
   refs.stdout?.on("data", (chunk: Buffer) => {
     for (const body of refsParser.push(chunk)) {
       handleWorkerFrame("refs", body);
+    }
+  });
+
+  interactive.on("error", (err) => {
+    process.stderr.write(`classic-asp-lsp interactive worker spawn error: ${err.message}\n`);
+    if (!isShuttingDown) {
+      if (!heavy.killed) {
+        heavy.kill();
+      }
+      if (!refs.killed) {
+        refs.kill();
+      }
+      process.exit(1);
+    }
+  });
+
+  heavy.on("error", (err) => {
+    process.stderr.write(`classic-asp-lsp heavy worker spawn error: ${err.message}\n`);
+    if (!isShuttingDown) {
+      rejectPendingForWorker("heavy", "classic-asp-lsp heavy worker failed to spawn");
+      if (!interactive.killed) {
+        interactive.kill();
+      }
+      if (!refs.killed) {
+        refs.kill();
+      }
+      process.exit(1);
+    }
+  });
+
+  refs.on("error", (err) => {
+    process.stderr.write(`classic-asp-lsp refs worker spawn error: ${err.message}\n`);
+    if (!isShuttingDown) {
+      rejectPendingForWorker("refs", "classic-asp-lsp refs worker failed to spawn");
+      if (!interactive.killed) {
+        interactive.kill();
+      }
+      if (!heavy.killed) {
+        heavy.kill();
+      }
+      process.exit(1);
     }
   });
 

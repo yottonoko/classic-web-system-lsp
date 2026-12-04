@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatIndexProgressStatus } from "../src/indexStatus.js";
 import { createRestartPolicy } from "../src/restartPolicy.js";
-import { resolveAspLspServer } from "../src/serverPath.js";
+import { buildWasmSpawnEnv, resolveAspLspServer } from "../src/serverPath.js";
 
 const extensionRoot = path.resolve(import.meta.dirname, "..");
 
@@ -85,6 +85,16 @@ describe("resolveAspLspServer", () => {
       }),
     ).toEqual({ kind: "native", command: "classic-asp-lsp", args: [] });
   });
+
+  it("sets ELECTRON_RUN_AS_NODE and ELECTRON_NO_ASAR for WASM spawn env", () => {
+    expect(buildWasmSpawnEnv({ FOO: "bar" }, "/storage/root", "/ws")).toEqual({
+      FOO: "bar",
+      ELECTRON_RUN_AS_NODE: "1",
+      ELECTRON_NO_ASAR: "1",
+      MIXIN_HOME: "/storage/root",
+      ASP_LSP_WASI_PREOPENS: "/ws",
+    });
+  });
 });
 
 describe("extension manifest & localization", () => {
@@ -95,7 +105,7 @@ describe("extension manifest & localization", () => {
   );
 
   it("registers classic-asp and vbscript languages and grammars", () => {
-    expect(pkg.version).toBe("0.12.23");
+    expect(pkg.version).toBe("0.12.24");
     const langIds = pkg.contributes.languages.map((l: { id: string }) => l.id);
     expect(langIds).toEqual(["classic-asp", "vbscript"]);
     for (const grammar of pkg.contributes.grammars) {

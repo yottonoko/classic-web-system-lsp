@@ -22,7 +22,7 @@ import {
   languageAtOffset,
 } from "./languageFocus.js";
 import { createRestartPolicy } from "./restartPolicy.js";
-import { resolveAspLspServer } from "./serverPath.js";
+import { buildWasmSpawnEnv, resolveAspLspServer } from "./serverPath.js";
 
 interface LspPosition {
   line: number;
@@ -195,26 +195,28 @@ function buildServerOptions(context: vscode.ExtensionContext): ServerOptions {
       preopenDirs.add(path.dirname(trimmed));
     }
     const preopens = Array.from(preopenDirs).join(path.delimiter);
+    outputChannel?.info(
+      `Starting Classic ASP LSP (WASM): exec=${process.execPath} runner=${runnerPath} wasm=${resolved.wasmPath}`,
+    );
     const exec = {
       command: process.execPath,
       args: ["--no-warnings", runnerPath, resolved.wasmPath, ...resolved.args],
       transport: TransportKind.stdio,
       options: {
-        env: {
-          ...process.env,
-          MIXIN_HOME: storageRoot,
-          ASP_LSP_WASI_PREOPENS: preopens,
-        },
+        windowsHide: true,
+        env: buildWasmSpawnEnv(process.env, storageRoot, preopens),
       },
     };
     return { run: exec, debug: exec };
   }
 
+  outputChannel?.info(`Starting Classic ASP LSP (Native): command=${resolved.command}`);
   const exec = {
     command: resolved.command,
     args: resolved.args,
     transport: TransportKind.stdio,
     options: {
+      windowsHide: true,
       env: {
         ...process.env,
         MIXIN_HOME: storageRoot,
@@ -295,7 +297,13 @@ async function startClient(context: vscode.ExtensionContext): Promise<void> {
     indexStatusBarItem.show();
   });
   client = nextClient;
-  await nextClient.start();
+  try {
+    await nextClient.start();
+  } catch (err) {
+    const detail = err instanceof Error ? (err.stack ?? err.message) : String(err);
+    outputChannel?.error(`Classic ASP LSP failed to start: ${detail}`);
+    throw err;
+  }
 }
 
 async function stopClient(): Promise<void> {
