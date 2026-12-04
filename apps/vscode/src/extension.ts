@@ -19,7 +19,6 @@ import {
   type LanguageSpan,
   classifyAspLanguageRegions,
   computeDimSpansFromRegions,
-  computeFocusSpansFromRegions,
   languageAtOffset,
 } from "./languageFocus.js";
 import { createRestartPolicy } from "./restartPolicy.js";
@@ -54,7 +53,6 @@ let activeServerIsWasm = false;
 const restartPolicy = createRestartPolicy();
 let currentFocusMode: AspLanguageFocusMode = "all";
 let dimDecorationType: vscode.TextEditorDecorationType | undefined;
-let focusDecorationType: vscode.TextEditorDecorationType | undefined;
 let focusStatusBarItem: vscode.StatusBarItem | undefined;
 let focusUpdateTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -89,7 +87,7 @@ function resolveTargetLanguage(editor: vscode.TextEditor): AspLanguageKind | nul
 }
 
 function applyLanguageFocusToEditor(editor: vscode.TextEditor): void {
-  if (!dimDecorationType || !focusDecorationType) {
+  if (!dimDecorationType) {
     return;
   }
   const targetLang = resolveTargetLanguage(editor);
@@ -100,18 +98,13 @@ function applyLanguageFocusToEditor(editor: vscode.TextEditor): void {
   lastEditorFocusState.set(editor, { version: editor.document.version, lang: targetLang });
   if (targetLang === null) {
     editor.setDecorations(dimDecorationType, []);
-    editor.setDecorations(focusDecorationType, []);
     return;
   }
   const regions = getCachedRegions(editor.document);
   const dimRanges = computeDimSpansFromRegions(regions, targetLang).map(
     (s) => new vscode.Range(editor.document.positionAt(s.start), editor.document.positionAt(s.end)),
   );
-  const focusRanges = computeFocusSpansFromRegions(regions, targetLang).map(
-    (s) => new vscode.Range(editor.document.positionAt(s.start), editor.document.positionAt(s.end)),
-  );
   editor.setDecorations(dimDecorationType, dimRanges);
-  editor.setDecorations(focusDecorationType, focusRanges);
 }
 
 function updateFocusStatusBar(): void {
@@ -145,10 +138,20 @@ function applyLanguageFocusToVisibleEditors(): void {
   updateFocusStatusBar();
 }
 
-function setLanguageFocusMode(mode: AspLanguageFocusMode): void {
-  currentFocusMode = mode;
+function syncFocusContextKeys(mode: AspLanguageFocusMode): void {
   void vscode.commands.executeCommand("setContext", "aspLsp.focusMode", mode);
   void vscode.commands.executeCommand("setContext", "aspLsp.focusActive", mode !== "all");
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusIsAll", mode === "all");
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusIsAuto", mode === "auto");
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusIsVb", mode === "vb");
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusIsHtml", mode === "html");
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusIsJs", mode === "js");
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusIsCss", mode === "css");
+}
+
+function setLanguageFocusMode(mode: AspLanguageFocusMode): void {
+  currentFocusMode = mode;
+  syncFocusContextKeys(mode);
   applyLanguageFocusToVisibleEditors();
 }
 
@@ -378,36 +381,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   dimDecorationType = vscode.window.createTextEditorDecorationType({
     opacity: "0.28",
-    dark: { color: "rgba(180, 180, 180, 0.25)" },
-    light: { color: "rgba(100, 100, 100, 0.25)" },
-  });
-  focusDecorationType = vscode.window.createTextEditorDecorationType({
-    dark: {
-      backgroundColor: "rgba(86, 156, 214, 0.06)",
-      overviewRulerColor: "rgba(86, 156, 214, 0.55)",
-    },
-    light: {
-      backgroundColor: "rgba(0, 102, 204, 0.05)",
-      overviewRulerColor: "rgba(0, 102, 204, 0.45)",
-    },
-    overviewRulerLane: vscode.OverviewRulerLane.Full,
   });
   focusStatusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 95);
   focusStatusBarItem.command = "aspLsp.selectLanguageFocus";
   focusStatusBarItem.tooltip = vscode.env.language.startsWith("ja")
     ? "クリックして Classic ASP のフォーカス言語を切り替え"
     : "Click to switch Classic ASP focused language";
-  void vscode.commands.executeCommand("setContext", "aspLsp.focusMode", currentFocusMode);
-  void vscode.commands.executeCommand(
-    "setContext",
-    "aspLsp.focusActive",
-    currentFocusMode !== "all",
-  );
+  syncFocusContextKeys(currentFocusMode);
 
   context.subscriptions.push(
     langStatus,
     dimDecorationType,
-    focusDecorationType,
     focusStatusBarItem,
     vscode.window.onDidChangeActiveTextEditor(() => {
       applyLanguageFocusToVisibleEditors();

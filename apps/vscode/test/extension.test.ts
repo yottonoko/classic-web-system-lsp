@@ -261,14 +261,25 @@ describe("formatIndexProgressStatus", () => {
           m.when === "editorLangId == classic-asp && aspLsp.focusActive",
       ),
     ).toBe(true);
+    const toggledMap: Record<string, string> = {
+      all: "aspLsp.focusIsAll",
+      auto: "aspLsp.focusIsAuto",
+      vb: "aspLsp.focusIsVb",
+      html: "aspLsp.focusIsHtml",
+      js: "aspLsp.focusIsJs",
+      css: "aspLsp.focusIsCss",
+    };
     for (const mode of ["all", "auto", "vb", "html", "js", "css"]) {
       expect(
         pkg.contributes.commands.some(
-          (c) =>
-            c.command === `aspLsp.focusLanguage.${mode}` &&
-            c.toggled === `aspLsp.focusMode == '${mode}'`,
+          (c) => c.command === `aspLsp.focusLanguage.${mode}` && c.toggled === toggledMap[mode],
         ),
       ).toBe(true);
+      expect(
+        pkg.contributes.menus.commandPalette?.some(
+          (m) => m.command === `aspLsp.focusLanguage.${mode}`,
+        ),
+      ).toBe(false);
       expect(
         pkg.contributes.menus["aspLsp.languageFocusMenu"]?.some(
           (m) => m.command === `aspLsp.focusLanguage.${mode}`,
