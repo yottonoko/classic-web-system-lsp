@@ -484,6 +484,24 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ),
     vscode.commands.registerCommand("aspLsp.focusLanguage.js", () => setLanguageFocusMode("js")),
     vscode.commands.registerCommand("aspLsp.focusLanguage.css", () => setLanguageFocusMode("css")),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.all.active", () =>
+      setLanguageFocusMode("all"),
+    ),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.auto.active", () =>
+      setLanguageFocusMode("auto"),
+    ),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.vb.active", () =>
+      setLanguageFocusMode("vb"),
+    ),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.html.active", () =>
+      setLanguageFocusMode("html"),
+    ),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.js.active", () =>
+      setLanguageFocusMode("js"),
+    ),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.css.active", () =>
+      setLanguageFocusMode("css"),
+    ),
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
       if (client !== undefined && activeServerIsWasm) {
         await stopClient();

@@ -1,7 +1,7 @@
 {
   "name": "classic-asp-lsp",
   "displayName": "Classic ASP LSP",
-  "version": "0.12.21",
+  "version": "0.12.22",
   "private": true,
   "description": "%extension.description%",
   "categories": [
@@ -178,6 +178,30 @@
         "title": "%command.focusLanguage.css.title%",
         "shortTitle": "%command.focusLanguage.css.shortTitle%",
         "toggled": "aspLsp.focusIsCss"
+      },
+      {
+        "command": "aspLsp.focusLanguage.all.active",
+        "title": "%command.focusLanguage.all.activeTitle%"
+      },
+      {
+        "command": "aspLsp.focusLanguage.auto.active",
+        "title": "%command.focusLanguage.auto.activeTitle%"
+      },
+      {
+        "command": "aspLsp.focusLanguage.vb.active",
+        "title": "%command.focusLanguage.vb.activeTitle%"
+      },
+      {
+        "command": "aspLsp.focusLanguage.html.active",
+        "title": "%command.focusLanguage.html.activeTitle%"
+      },
+      {
+        "command": "aspLsp.focusLanguage.js.active",
+        "title": "%command.focusLanguage.js.activeTitle%"
+      },
+      {
+        "command": "aspLsp.focusLanguage.css.active",
+        "title": "%command.focusLanguage.css.activeTitle%"
       }
     ],
     "keybindings": [
@@ -222,58 +246,154 @@
       "aspLsp.languageFocusMenu": [
         {
           "command": "aspLsp.focusLanguage.all",
+          "when": "!aspLsp.focusIsAll",
+          "group": "1_mode@1"
+        },
+        {
+          "command": "aspLsp.focusLanguage.all.active",
+          "when": "aspLsp.focusIsAll",
           "group": "1_mode@1"
         },
         {
           "command": "aspLsp.focusLanguage.auto",
+          "when": "!aspLsp.focusIsAuto",
+          "group": "1_mode@2"
+        },
+        {
+          "command": "aspLsp.focusLanguage.auto.active",
+          "when": "aspLsp.focusIsAuto",
           "group": "1_mode@2"
         },
         {
           "command": "aspLsp.focusLanguage.vb",
+          "when": "!aspLsp.focusIsVb",
+          "group": "2_lang@1"
+        },
+        {
+          "command": "aspLsp.focusLanguage.vb.active",
+          "when": "aspLsp.focusIsVb",
           "group": "2_lang@1"
         },
         {
           "command": "aspLsp.focusLanguage.html",
+          "when": "!aspLsp.focusIsHtml",
+          "group": "2_lang@2"
+        },
+        {
+          "command": "aspLsp.focusLanguage.html.active",
+          "when": "aspLsp.focusIsHtml",
           "group": "2_lang@2"
         },
         {
           "command": "aspLsp.focusLanguage.js",
+          "when": "!aspLsp.focusIsJs",
+          "group": "2_lang@3"
+        },
+        {
+          "command": "aspLsp.focusLanguage.js.active",
+          "when": "aspLsp.focusIsJs",
           "group": "2_lang@3"
         },
         {
           "command": "aspLsp.focusLanguage.css",
+          "when": "!aspLsp.focusIsCss",
+          "group": "2_lang@4"
+        },
+        {
+          "command": "aspLsp.focusLanguage.css.active",
+          "when": "aspLsp.focusIsCss",
           "group": "2_lang@4"
         }
       ],
       "aspLsp.languageFocusMenuActive": [
         {
           "command": "aspLsp.focusLanguage.all",
+          "when": "!aspLsp.focusIsAll",
+          "group": "1_mode@1"
+        },
+        {
+          "command": "aspLsp.focusLanguage.all.active",
+          "when": "aspLsp.focusIsAll",
           "group": "1_mode@1"
         },
         {
           "command": "aspLsp.focusLanguage.auto",
+          "when": "!aspLsp.focusIsAuto",
+          "group": "1_mode@2"
+        },
+        {
+          "command": "aspLsp.focusLanguage.auto.active",
+          "when": "aspLsp.focusIsAuto",
           "group": "1_mode@2"
         },
         {
           "command": "aspLsp.focusLanguage.vb",
+          "when": "!aspLsp.focusIsVb",
+          "group": "2_lang@1"
+        },
+        {
+          "command": "aspLsp.focusLanguage.vb.active",
+          "when": "aspLsp.focusIsVb",
           "group": "2_lang@1"
         },
         {
           "command": "aspLsp.focusLanguage.html",
+          "when": "!aspLsp.focusIsHtml",
+          "group": "2_lang@2"
+        },
+        {
+          "command": "aspLsp.focusLanguage.html.active",
+          "when": "aspLsp.focusIsHtml",
           "group": "2_lang@2"
         },
         {
           "command": "aspLsp.focusLanguage.js",
+          "when": "!aspLsp.focusIsJs",
+          "group": "2_lang@3"
+        },
+        {
+          "command": "aspLsp.focusLanguage.js.active",
+          "when": "aspLsp.focusIsJs",
           "group": "2_lang@3"
         },
         {
           "command": "aspLsp.focusLanguage.css",
+          "when": "!aspLsp.focusIsCss",
+          "group": "2_lang@4"
+        },
+        {
+          "command": "aspLsp.focusLanguage.css.active",
+          "when": "aspLsp.focusIsCss",
           "group": "2_lang@4"
         }
       ],
       "commandPalette": [
         {
           "command": "mixin.showReferences",
+          "when": "false"
+        },
+        {
+          "command": "aspLsp.focusLanguage.all.active",
+          "when": "false"
+        },
+        {
+          "command": "aspLsp.focusLanguage.auto.active",
+          "when": "false"
+        },
+        {
+          "command": "aspLsp.focusLanguage.vb.active",
+          "when": "false"
+        },
+        {
+          "command": "aspLsp.focusLanguage.html.active",
+          "when": "false"
+        },
+        {
+          "command": "aspLsp.focusLanguage.js.active",
+          "when": "false"
+        },
+        {
+          "command": "aspLsp.focusLanguage.css.active",
           "when": "false"
         }
       ],
