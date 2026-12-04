@@ -139,33 +139,45 @@
       },
       {
         "command": "aspLsp.focusLanguage.all",
+        "category": "Classic ASP",
         "title": "%command.focusLanguage.all.title%",
-        "toggled": "aspLsp.focusMode == 'all'"
+        "shortTitle": "%command.focusLanguage.all.shortTitle%",
+        "toggled": "aspLsp.focusIsAll"
       },
       {
         "command": "aspLsp.focusLanguage.auto",
+        "category": "Classic ASP",
         "title": "%command.focusLanguage.auto.title%",
-        "toggled": "aspLsp.focusMode == 'auto'"
+        "shortTitle": "%command.focusLanguage.auto.shortTitle%",
+        "toggled": "aspLsp.focusIsAuto"
       },
       {
         "command": "aspLsp.focusLanguage.vb",
+        "category": "Classic ASP",
         "title": "%command.focusLanguage.vb.title%",
-        "toggled": "aspLsp.focusMode == 'vb'"
+        "shortTitle": "%command.focusLanguage.vb.shortTitle%",
+        "toggled": "aspLsp.focusIsVb"
       },
       {
         "command": "aspLsp.focusLanguage.html",
+        "category": "Classic ASP",
         "title": "%command.focusLanguage.html.title%",
-        "toggled": "aspLsp.focusMode == 'html'"
+        "shortTitle": "%command.focusLanguage.html.shortTitle%",
+        "toggled": "aspLsp.focusIsHtml"
       },
       {
         "command": "aspLsp.focusLanguage.js",
+        "category": "Classic ASP",
         "title": "%command.focusLanguage.js.title%",
-        "toggled": "aspLsp.focusMode == 'js'"
+        "shortTitle": "%command.focusLanguage.js.shortTitle%",
+        "toggled": "aspLsp.focusIsJs"
       },
       {
         "command": "aspLsp.focusLanguage.css",
+        "category": "Classic ASP",
         "title": "%command.focusLanguage.css.title%",
-        "toggled": "aspLsp.focusMode == 'css'"
+        "shortTitle": "%command.focusLanguage.css.shortTitle%",
+        "toggled": "aspLsp.focusIsCss"
       }
     ],
     "keybindings": [
@@ -262,30 +274,6 @@
       "commandPalette": [
         {
           "command": "mixin.showReferences",
-          "when": "false"
-        },
-        {
-          "command": "aspLsp.focusLanguage.all",
-          "when": "false"
-        },
-        {
-          "command": "aspLsp.focusLanguage.auto",
-          "when": "false"
-        },
-        {
-          "command": "aspLsp.focusLanguage.vb",
-          "when": "false"
-        },
-        {
-          "command": "aspLsp.focusLanguage.html",
-          "when": "false"
-        },
-        {
-          "command": "aspLsp.focusLanguage.js",
-          "when": "false"
-        },
-        {
-          "command": "aspLsp.focusLanguage.css",
           "when": "false"
         }
       ],
