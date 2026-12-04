@@ -8,7 +8,7 @@
   "command.toggleBlockComment.title": "Classic ASP LSP: Toggle Block Comment",
   "command.showReferences.title": "Classic ASP LSP: Show References",
   "command.selectLanguageFocus.title": "Classic ASP: Focus Language (Dim Others)",
-  "command.focusLanguage.all.title": "All (Normal)",
+  "command.focusLanguage.all.title": "Normal (All)",
   "command.focusLanguage.auto.title": "Auto (Cursor Language)",
   "command.focusLanguage.vb.title": "VBScript",
   "command.focusLanguage.html.title": "HTML",

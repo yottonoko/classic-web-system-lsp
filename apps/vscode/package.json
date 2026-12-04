@@ -1,7 +1,7 @@
 {
   "name": "classic-asp-lsp",
   "displayName": "Classic ASP LSP",
-  "version": "0.12.19",
+  "version": "0.12.20",
   "private": true,
   "description": "%extension.description%",
   "categories": [
@@ -139,27 +139,33 @@
       },
       {
         "command": "aspLsp.focusLanguage.all",
-        "title": "%command.focusLanguage.all.title%"
+        "title": "%command.focusLanguage.all.title%",
+        "toggled": "aspLsp.focusMode == 'all'"
       },
       {
         "command": "aspLsp.focusLanguage.auto",
-        "title": "%command.focusLanguage.auto.title%"
+        "title": "%command.focusLanguage.auto.title%",
+        "toggled": "aspLsp.focusMode == 'auto'"
       },
       {
         "command": "aspLsp.focusLanguage.vb",
-        "title": "%command.focusLanguage.vb.title%"
+        "title": "%command.focusLanguage.vb.title%",
+        "toggled": "aspLsp.focusMode == 'vb'"
       },
       {
         "command": "aspLsp.focusLanguage.html",
-        "title": "%command.focusLanguage.html.title%"
+        "title": "%command.focusLanguage.html.title%",
+        "toggled": "aspLsp.focusMode == 'html'"
       },
       {
         "command": "aspLsp.focusLanguage.js",
-        "title": "%command.focusLanguage.js.title%"
+        "title": "%command.focusLanguage.js.title%",
+        "toggled": "aspLsp.focusMode == 'js'"
       },
       {
         "command": "aspLsp.focusLanguage.css",
-        "title": "%command.focusLanguage.css.title%"
+        "title": "%command.focusLanguage.css.title%",
+        "toggled": "aspLsp.focusMode == 'css'"
       }
     ],
     "keybindings": [
@@ -181,46 +187,76 @@
         "id": "aspLsp.languageFocusMenu",
         "label": "%command.selectLanguageFocus.title%",
         "icon": "$(filter)"
+      },
+      {
+        "id": "aspLsp.languageFocusMenuActive",
+        "label": "%command.selectLanguageFocus.title%",
+        "icon": "$(filter-filled)"
       }
     ],
     "menus": {
       "editor/title": [
         {
           "submenu": "aspLsp.languageFocusMenu",
-          "when": "editorLangId == classic-asp",
+          "when": "editorLangId == classic-asp && !aspLsp.focusActive",
+          "group": "navigation"
+        },
+        {
+          "submenu": "aspLsp.languageFocusMenuActive",
+          "when": "editorLangId == classic-asp && aspLsp.focusActive",
           "group": "navigation"
         }
       ],
       "aspLsp.languageFocusMenu": [
         {
           "command": "aspLsp.focusLanguage.all",
-          "group": "1_mode@1",
-          "toggled": "aspLsp.focusMode == 'all'"
+          "group": "1_mode@1"
         },
         {
           "command": "aspLsp.focusLanguage.auto",
-          "group": "1_mode@2",
-          "toggled": "aspLsp.focusMode == 'auto'"
+          "group": "1_mode@2"
         },
         {
           "command": "aspLsp.focusLanguage.vb",
-          "group": "2_lang@1",
-          "toggled": "aspLsp.focusMode == 'vb'"
+          "group": "2_lang@1"
         },
         {
           "command": "aspLsp.focusLanguage.html",
-          "group": "2_lang@2",
-          "toggled": "aspLsp.focusMode == 'html'"
+          "group": "2_lang@2"
         },
         {
           "command": "aspLsp.focusLanguage.js",
-          "group": "2_lang@3",
-          "toggled": "aspLsp.focusMode == 'js'"
+          "group": "2_lang@3"
         },
         {
           "command": "aspLsp.focusLanguage.css",
-          "group": "2_lang@4",
-          "toggled": "aspLsp.focusMode == 'css'"
+          "group": "2_lang@4"
+        }
+      ],
+      "aspLsp.languageFocusMenuActive": [
+        {
+          "command": "aspLsp.focusLanguage.all",
+          "group": "1_mode@1"
+        },
+        {
+          "command": "aspLsp.focusLanguage.auto",
+          "group": "1_mode@2"
+        },
+        {
+          "command": "aspLsp.focusLanguage.vb",
+          "group": "2_lang@1"
+        },
+        {
+          "command": "aspLsp.focusLanguage.html",
+          "group": "2_lang@2"
+        },
+        {
+          "command": "aspLsp.focusLanguage.js",
+          "group": "2_lang@3"
+        },
+        {
+          "command": "aspLsp.focusLanguage.css",
+          "group": "2_lang@4"
         }
       ],
       "commandPalette": [

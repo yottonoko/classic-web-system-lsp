@@ -148,6 +148,7 @@ function applyLanguageFocusToVisibleEditors(): void {
 function setLanguageFocusMode(mode: AspLanguageFocusMode): void {
   currentFocusMode = mode;
   void vscode.commands.executeCommand("setContext", "aspLsp.focusMode", mode);
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusActive", mode !== "all");
   applyLanguageFocusToVisibleEditors();
 }
 
@@ -397,6 +398,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ? "クリックして Classic ASP のフォーカス言語を切り替え"
     : "Click to switch Classic ASP focused language";
   void vscode.commands.executeCommand("setContext", "aspLsp.focusMode", currentFocusMode);
+  void vscode.commands.executeCommand(
+    "setContext",
+    "aspLsp.focusActive",
+    currentFocusMode !== "all",
+  );
 
   context.subscriptions.push(
     langStatus,
@@ -435,7 +441,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       const isJa = vscode.env.language.startsWith("ja");
       const items: Array<vscode.QuickPickItem & { mode: AspLanguageFocusMode }> = [
         {
-          label: isJa ? "すべて通常表示" : "All (Normal)",
+          label: isJa ? "通常表示（すべて）" : "Normal (All)",
           description: isJa ? "すべての言語を通常表示" : "Show all languages normally",
           mode: "all",
         },
