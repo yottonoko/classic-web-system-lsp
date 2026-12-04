@@ -229,24 +229,31 @@ describe("formatIndexProgressStatus", () => {
     expect(cfg.comments?.lineComment).toBe("'");
   });
 
-  it("registers editor/title language focus command and tag-embedded VB scopes", () => {
+  it("registers editor/title language focus dropdown submenu and tag-embedded VB scopes", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(extensionRoot, "package.json"), "utf8")) as {
       contributes: {
         commands: Array<{ command: string; icon?: string }>;
-        menus: Record<string, Array<{ command: string; when?: string }>>;
+        submenus?: Array<{ id: string; icon?: string }>;
+        menus: Record<string, Array<{ command?: string; submenu?: string; when?: string }>>;
       };
     };
     expect(
-      pkg.contributes.commands.some(
-        (c) => c.command === "aspLsp.selectLanguageFocus" && c.icon === "$(filter)",
+      pkg.contributes.submenus?.some(
+        (s) => s.id === "aspLsp.languageFocusMenu" && s.icon === "$(filter)",
       ),
     ).toBe(true);
     expect(
       pkg.contributes.menus["editor/title"]?.some(
-        (m) =>
-          m.command === "aspLsp.selectLanguageFocus" && m.when === "editorLangId == classic-asp",
+        (m) => m.submenu === "aspLsp.languageFocusMenu" && m.when === "editorLangId == classic-asp",
       ),
     ).toBe(true);
+    for (const mode of ["all", "auto", "vb", "html", "js", "css"]) {
+      expect(
+        pkg.contributes.menus["aspLsp.languageFocusMenu"]?.some(
+          (m) => m.command === `aspLsp.focusLanguage.${mode}`,
+        ),
+      ).toBe(true);
+    }
 
     const tagInj = JSON.parse(
       fs.readFileSync(

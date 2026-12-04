@@ -116,7 +116,37 @@ export function classifyAspLanguageRegions(text: string): LanguageSpan[] {
       continue;
     }
 
+    if (
+      text.startsWith("<!--", ltIdx) &&
+      /^<!--\s*(?:#include|metadata)\b/i.test(text.slice(ltIdx, Math.min(n, ltIdx + 40)))
+    ) {
+      pushSpan(spans, "html", pos, ltIdx);
+      const closeIdx = text.indexOf("-->", ltIdx + 4);
+      const commentEnd = closeIdx === -1 ? n : closeIdx + 3;
+      pushSpan(spans, "vb", ltIdx, commentEnd);
+      pos = commentEnd;
+      continue;
+    }
+
     const slice = text.slice(ltIdx);
+    const objMatch = /^<object\b([^>]*)>/i.exec(slice);
+    if (objMatch && /\brunat\s*=\s*["']?server\b/i.test(objMatch[1])) {
+      pushSpan(spans, "html", pos, ltIdx);
+      const openTagEnd = ltIdx + objMatch[0].length;
+      if (/\/\s*>$/.test(objMatch[0])) {
+        pushSpan(spans, "vb", ltIdx, openTagEnd);
+        pos = openTagEnd;
+        continue;
+      }
+      const closeRe = /<\/object\s*>/gi;
+      closeRe.lastIndex = openTagEnd;
+      const closeMatch = closeRe.exec(text);
+      const objEnd = closeMatch ? closeMatch.index + closeMatch[0].length : n;
+      pushSpan(spans, "vb", ltIdx, objEnd);
+      pos = objEnd;
+      continue;
+    }
+
     const tagMatch = /^<(script|style)\b([^>]*)>/i.exec(slice);
     if (tagMatch) {
       const tagName = tagMatch[1].toLowerCase() as "script" | "style";

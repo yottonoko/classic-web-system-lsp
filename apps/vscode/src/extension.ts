@@ -139,6 +139,12 @@ function applyLanguageFocusToVisibleEditors(): void {
   updateFocusStatusBar();
 }
 
+function setLanguageFocusMode(mode: AspLanguageFocusMode): void {
+  currentFocusMode = mode;
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusMode", mode);
+  applyLanguageFocusToVisibleEditors();
+}
+
 function toVscodePosition(pos: LspPosition): vscode.Position {
   return new vscode.Position(pos.line, pos.character);
 }
@@ -371,6 +377,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   focusStatusBarItem.tooltip = vscode.env.language.startsWith("ja")
     ? "クリックして Classic ASP のフォーカス言語を切り替え"
     : "Click to switch Classic ASP focused language";
+  void vscode.commands.executeCommand("setContext", "aspLsp.focusMode", currentFocusMode);
 
   context.subscriptions.push(
     langStatus,
@@ -455,9 +462,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (!picked) {
         return;
       }
-      currentFocusMode = picked.mode;
-      applyLanguageFocusToVisibleEditors();
+      setLanguageFocusMode(picked.mode);
     }),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.all", () => setLanguageFocusMode("all")),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.auto", () =>
+      setLanguageFocusMode("auto"),
+    ),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.vb", () => setLanguageFocusMode("vb")),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.html", () =>
+      setLanguageFocusMode("html"),
+    ),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.js", () => setLanguageFocusMode("js")),
+    vscode.commands.registerCommand("aspLsp.focusLanguage.css", () => setLanguageFocusMode("css")),
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
       if (client !== undefined && activeServerIsWasm) {
         await stopClient();
