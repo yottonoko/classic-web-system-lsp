@@ -67,3 +67,20 @@ export function resolveAspLspServer(options: ResolveServerOptions): ResolvedServ
 
   return { kind: "native", command: "classic-asp-lsp", args: extraArgs };
 }
+
+/**
+ * Builds the child-process environment for spawning the WASM runner under VS Code's Electron host.
+ */
+export function buildWasmSpawnEnv(
+  baseEnv: NodeJS.ProcessEnv,
+  storageRoot: string,
+  preopens: string,
+): NodeJS.ProcessEnv {
+  return {
+    ...baseEnv,
+    ELECTRON_RUN_AS_NODE: "1",
+    ELECTRON_NO_ASAR: "1",
+    MIXIN_HOME: storageRoot,
+    ASP_LSP_WASI_PREOPENS: preopens,
+  };
+}
