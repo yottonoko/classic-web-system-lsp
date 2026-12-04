@@ -140,6 +140,87 @@ export function classifyAspLanguageRegions(text: string): LanguageSpan[] {
       continue;
     }
 
+    // Scan HTML opening tag attributes for `onXXX="..."` (JS) and `style="..."` (CSS)
+    if (ltIdx + 1 < n && /[A-Za-z]/.test(text[ltIdx + 1])) {
+      pushSpan(spans, "html", pos, ltIdx);
+      let i = ltIdx + 1;
+      while (i < n && /[A-Za-z0-9_:-]/.test(text[i])) {
+        i++;
+      }
+      let segStart = ltIdx;
+      while (i < n) {
+        if (text.startsWith("<%", i)) {
+          pushSpan(spans, "html", segStart, i);
+          const aspEnd = findAspBlockEnd(text, i + 2);
+          pushSpan(spans, "vb", i, aspEnd);
+          i = aspEnd;
+          segStart = i;
+          continue;
+        }
+        if (text[i] === ">") {
+          pushSpan(spans, "html", segStart, i + 1);
+          i++;
+          break;
+        }
+        if (/[A-Za-z]/.test(text[i])) {
+          const nameStart = i;
+          while (i < n && /[A-Za-z0-9_:-]/.test(text[i])) {
+            i++;
+          }
+          const attrName = text.slice(nameStart, i);
+          let j = i;
+          while (
+            j < n &&
+            (text[j] === " " || text[j] === "\t" || text[j] === "\n" || text[j] === "\r")
+          ) {
+            j++;
+          }
+          if (j < n && text[j] === "=") {
+            j++;
+            while (
+              j < n &&
+              (text[j] === " " || text[j] === "\t" || text[j] === "\n" || text[j] === "\r")
+            ) {
+              j++;
+            }
+            if (j < n && (text[j] === '"' || text[j] === "'")) {
+              const quote = text[j];
+              const valStart = j + 1;
+              let valEnd = valStart;
+              while (valEnd < n && text[valEnd] !== quote) {
+                if (text.startsWith("<%", valEnd)) {
+                  valEnd = findAspBlockEnd(text, valEnd + 2);
+                  continue;
+                }
+                valEnd++;
+              }
+              const isEvent = /^on[a-z]+$/i.test(attrName);
+              const isStyle = /^style$/i.test(attrName);
+              if (isEvent || isStyle) {
+                pushSpan(spans, "html", segStart, valStart);
+                scanBodyWithAspBlocks(text, valStart, valEnd, isEvent ? "js" : "css", spans);
+                segStart = valEnd;
+              } else {
+                pushSpan(spans, "html", segStart, valStart);
+                scanBodyWithAspBlocks(text, valStart, valEnd, "html", spans);
+                segStart = valEnd;
+              }
+              i = valEnd < n ? valEnd + 1 : n;
+              continue;
+            }
+          }
+          i = j;
+          continue;
+        }
+        i++;
+      }
+      if (i >= n && segStart < n) {
+        pushSpan(spans, "html", segStart, n);
+      }
+      pos = i;
+      continue;
+    }
+
     pushSpan(spans, "html", pos, ltIdx + 1);
     pos = ltIdx + 1;
   }

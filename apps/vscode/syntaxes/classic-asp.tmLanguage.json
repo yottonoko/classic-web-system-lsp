@@ -27,6 +27,13 @@
         { "include": "#asp-directive" },
         { "include": "#asp-block" }
       ]
+    },
+    "L:text.html.classic-asp meta.tag string.quoted - source.vbscript": {
+      "patterns": [
+        { "include": "#asp-expression" },
+        { "include": "#asp-directive" },
+        { "include": "#asp-block" }
+      ]
     }
   },
   "repository": {
@@ -228,7 +235,8 @@
       "endCaptures": {
         "0": { "name": "punctuation.definition.string.end.vbscript" }
       },
-      "name": "string.quoted.double.vbscript"
+      "name": "string.quoted.double.vbscript",
+      "patterns": [{ "match": "\"\"", "name": "constant.character.escape.vbscript" }]
     },
     "asp-vbscript-documentation-comment": {
       "begin": "(?:(?:^|(?<=<%)|(?<=:))[\\t ]*)?(''')[\\t ]?",

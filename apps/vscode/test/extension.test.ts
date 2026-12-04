@@ -253,8 +253,35 @@ describe("formatIndexProgressStatus", () => {
         path.join(extensionRoot, "syntaxes", "classic-asp-tag-injection.tmLanguage.json"),
         "utf8",
       ),
-    ) as { injectionSelector: string };
-    expect(tagInj.injectionSelector).toContain("meta.attribute");
+    ) as {
+      injectionSelector: string;
+      repository: {
+        "asp-attribute-double": { begin: string };
+        "asp-attribute-single": { begin: string };
+        "event-attribute-double": { contentName: string };
+        "event-attribute-single": { contentName: string };
+      };
+    };
+    expect(tagInj.injectionSelector).toContain("- string.quoted");
+    expect(tagInj.repository["event-attribute-double"]?.contentName).toBe(
+      "source.js.embedded.html",
+    );
+    expect(tagInj.repository["event-attribute-single"]?.contentName).toBe(
+      "source.js.embedded.html",
+    );
+    const dblBegin = new RegExp(tagInj.repository["asp-attribute-double"].begin);
+    expect(dblBegin.test('="<%= x %>"')).toBe(true);
+    expect(dblBegin.test('"text" <% If x Then %>')).toBe(false);
+
+    const aspGrammar = JSON.parse(
+      fs.readFileSync(path.join(extensionRoot, "syntaxes", "classic-asp.tmLanguage.json"), "utf8"),
+    ) as {
+      injections: Record<string, { patterns: Array<{ include: string }> }>;
+    };
+    expect(
+      aspGrammar.injections["L:text.html.classic-asp meta.tag string.quoted - source.vbscript"]
+        ?.patterns.length,
+    ).toBeGreaterThanOrEqual(3);
 
     const vbGrammar = JSON.parse(
       fs.readFileSync(path.join(extensionRoot, "syntaxes", "vbscript.tmLanguage.json"), "utf8"),

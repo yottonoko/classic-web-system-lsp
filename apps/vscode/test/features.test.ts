@@ -273,4 +273,15 @@ describe("ASP language focus / dim regions", () => {
     const jsDim = computeDimSpans(sample, "js");
     expect(jsDim.every((s) => !sample.slice(s.start, s.end).includes("const x ="))).toBe(true);
   });
+
+  it("classifies onXXX event attributes as js and style attributes as css", () => {
+    const html = '<button onclick="doSave(<%= id %>)" style="color:red">Save</button>';
+    const regions = classifyAspLanguageRegions(html).map((r) => ({
+      lang: r.lang,
+      text: html.slice(r.start, r.end),
+    }));
+    expect(regions.some((r) => r.lang === "js" && r.text === "doSave(")).toBe(true);
+    expect(regions.some((r) => r.lang === "vb" && r.text === "<%= id %>")).toBe(true);
+    expect(regions.some((r) => r.lang === "css" && r.text === "color:red")).toBe(true);
+  });
 });
