@@ -131,6 +131,11 @@
       {
         "command": "mixin.showReferences",
         "title": "%command.showReferences.title%"
+      },
+      {
+        "command": "aspLsp.selectLanguageFocus",
+        "title": "%command.selectLanguageFocus.title%",
+        "icon": "$(filter)"
       }
     ],
     "keybindings": [
@@ -148,6 +153,13 @@
       }
     ],
     "menus": {
+      "editor/title": [
+        {
+          "command": "aspLsp.selectLanguageFocus",
+          "when": "editorLangId == classic-asp",
+          "group": "navigation"
+        }
+      ],
       "commandPalette": [
         {
           "command": "mixin.showReferences",
