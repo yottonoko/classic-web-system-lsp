@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   classifyAspLanguageRegions,
   computeDimSpans,
+  computeFocusSpansFromRegions,
   languageAtOffset,
 } from "../src/languageFocus.js";
 import { findAutoCloseTagName } from "../src/autoCloseTag.js";
@@ -324,5 +325,13 @@ describe("ASP language focus / dim regions", () => {
     expect(regions.some((r) => r.lang === "html" && r.text.includes('data="movie.swf"'))).toBe(
       true,
     );
+  });
+
+  it("computes focused spans for minimap/overview ruler", () => {
+    const html = '<button onclick="doSave()">Save</button>';
+    const regions = classifyAspLanguageRegions(html);
+    expect(computeFocusSpansFromRegions(regions, null)).toEqual([]);
+    const jsFocus = computeFocusSpansFromRegions(regions, "js");
+    expect(jsFocus.map((s) => html.slice(s.start, s.end))).toEqual(["doSave()"]);
   });
 });
