@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
+import { classifyAspLanguageRegions, computeDimSpans } from "../src/languageFocus.js";
 import { findAutoCloseTagName } from "../src/autoCloseTag.js";
 import { classifyLspMethod, FrameParser } from "../src/wasmRunner.js";
 
@@ -239,5 +240,37 @@ describe("classic-asp.tmLanguage.json #asp-vb-script-tag", () => {
     expect(intrinsicRule?.match).toContain("(?i)");
     expect(intrinsicRule?.match).toContain("Session");
     expect(intrinsicRule?.match).toContain("Request");
+  });
+});
+
+describe("ASP language focus / dim regions", () => {
+  const sample = [
+    "<style>body { color: <%= c %>; }</style>",
+    '<script>const x = "<%= s %>";</script>',
+    '<script runat="server">Sub RunIt(): End Sub</script>',
+    '<% Dim a : a = "%>" %>',
+    '<a href="p.asp?id=<%= a %>">Link</a>',
+  ].join("\n");
+
+  it("classifies html, vb, js, and css regions accurately", () => {
+    const regions = classifyAspLanguageRegions(sample);
+    const langs = regions.map((r) => ({ lang: r.lang, text: sample.slice(r.start, r.end) }));
+    expect(langs.some((r) => r.lang === "css" && r.text.includes("color:"))).toBe(true);
+    expect(langs.some((r) => r.lang === "js" && r.text.includes("const x ="))).toBe(true);
+    expect(langs.some((r) => r.lang === "vb" && r.text.includes("Sub RunIt()"))).toBe(true);
+    expect(langs.some((r) => r.lang === "vb" && r.text === '<% Dim a : a = "%>" %>')).toBe(true);
+    expect(langs.some((r) => r.lang === "vb" && r.text === "<%= a %>")).toBe(true);
+    expect(langs.some((r) => r.lang === "html" && r.text.includes("<a href="))).toBe(true);
+  });
+
+  it("computes dim spans for each focus mode", () => {
+    expect(computeDimSpans(sample, "all")).toEqual([]);
+    const vbDim = computeDimSpans(sample, "vb");
+    expect(vbDim.length).toBeGreaterThan(0);
+    for (const s of vbDim) {
+      expect(sample.slice(s.start, s.end)).not.toContain("Sub RunIt()");
+    }
+    const jsDim = computeDimSpans(sample, "js");
+    expect(jsDim.every((s) => !sample.slice(s.start, s.end).includes("const x ="))).toBe(true);
   });
 });

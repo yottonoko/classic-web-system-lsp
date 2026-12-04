@@ -7,6 +7,7 @@
   "command.toggleLineComment.title": "Classic ASP LSP: 行コメントの切り替え",
   "command.toggleBlockComment.title": "Classic ASP LSP: ブロックコメントの切り替え",
   "command.showReferences.title": "Classic ASP LSP: 参照を表示",
+  "command.selectLanguageFocus.title": "Classic ASP: 表示する言語をフォーカス（他言語を薄く表示）",
   "config.server.path.description": "独立版 `classic-asp-lsp` 実行ファイルまたは `.wasm` モジュールのパス。空の場合は同梱の `server/classic-asp-lsp(.exe|.wasm)` または `PATH` 上の `classic-asp-lsp` を使用します。",
   "config.server.extraArgs.description": "独立版 `classic-asp-lsp` サーバーに渡す追加引数。",
   "config.codeLens.references.description": "Classic ASP / VBScript のプロシージャ・クラス・トップレベル宣言の上に参照数 CodeLens を表示します。",

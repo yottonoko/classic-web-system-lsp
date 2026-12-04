@@ -228,4 +228,41 @@ describe("formatIndexProgressStatus", () => {
     ) as { comments?: { lineComment?: string } };
     expect(cfg.comments?.lineComment).toBe("'");
   });
+
+  it("registers editor/title language focus command and tag-embedded VB scopes", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(extensionRoot, "package.json"), "utf8")) as {
+      contributes: {
+        commands: Array<{ command: string; icon?: string }>;
+        menus: Record<string, Array<{ command: string; when?: string }>>;
+      };
+    };
+    expect(
+      pkg.contributes.commands.some(
+        (c) => c.command === "aspLsp.selectLanguageFocus" && c.icon === "$(filter)",
+      ),
+    ).toBe(true);
+    expect(
+      pkg.contributes.menus["editor/title"]?.some(
+        (m) =>
+          m.command === "aspLsp.selectLanguageFocus" && m.when === "editorLangId == classic-asp",
+      ),
+    ).toBe(true);
+
+    const tagInj = JSON.parse(
+      fs.readFileSync(
+        path.join(extensionRoot, "syntaxes", "classic-asp-tag-injection.tmLanguage.json"),
+        "utf8",
+      ),
+    ) as { injectionSelector: string };
+    expect(tagInj.injectionSelector).toContain("meta.attribute");
+
+    const vbGrammar = JSON.parse(
+      fs.readFileSync(path.join(extensionRoot, "syntaxes", "vbscript.tmLanguage.json"), "utf8"),
+    ) as { repository: { "vbscript-basic": { patterns: Array<{ name?: string }> } } };
+    expect(
+      vbGrammar.repository["vbscript-basic"].patterns.some(
+        (p) => p.name === "variable.other.vbscript",
+      ),
+    ).toBe(true);
+  });
 });

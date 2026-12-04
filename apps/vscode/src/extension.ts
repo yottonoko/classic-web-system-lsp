@@ -13,6 +13,7 @@ import { readAspLspSettings } from "./aspConfig.js";
 import { findAutoCloseTagName } from "./autoCloseTag.js";
 import { clearCacheFiles, pruneCacheDir } from "./cacheManager.js";
 import { formatIndexProgressStatus, type IndexProgressParams } from "./indexStatus.js";
+import { type AspLanguageFocusMode, computeDimSpans } from "./languageFocus.js";
 import { createRestartPolicy } from "./restartPolicy.js";
 import { resolveAspLspServer } from "./serverPath.js";
 
@@ -43,6 +44,50 @@ let langStatusItem: vscode.LanguageStatusItem | undefined;
 let isStoppingClient = false;
 let activeServerIsWasm = false;
 const restartPolicy = createRestartPolicy();
+let currentFocusMode: AspLanguageFocusMode = "all";
+let dimDecorationType: vscode.TextEditorDecorationType | undefined;
+let focusStatusBarItem: vscode.StatusBarItem | undefined;
+
+function applyLanguageFocusToEditor(editor: vscode.TextEditor): void {
+  if (!dimDecorationType) {
+    return;
+  }
+  if (editor.document.languageId !== "classic-asp" || currentFocusMode === "all") {
+    editor.setDecorations(dimDecorationType, []);
+    return;
+  }
+  const spans = computeDimSpans(editor.document.getText(), currentFocusMode);
+  const ranges = spans.map(
+    (s) => new vscode.Range(editor.document.positionAt(s.start), editor.document.positionAt(s.end)),
+  );
+  editor.setDecorations(dimDecorationType, ranges);
+}
+
+function updateFocusStatusBar(): void {
+  if (!focusStatusBarItem) {
+    return;
+  }
+  const active = vscode.window.activeTextEditor;
+  if (!active || active.document.languageId !== "classic-asp" || currentFocusMode === "all") {
+    focusStatusBarItem.hide();
+    return;
+  }
+  const labelMap: Record<Exclude<AspLanguageFocusMode, "all">, string> = {
+    vb: "VBScript",
+    html: "HTML",
+    js: "JS",
+    css: "CSS",
+  };
+  focusStatusBarItem.text = `$(filter) ASP: ${labelMap[currentFocusMode]}`;
+  focusStatusBarItem.show();
+}
+
+function applyLanguageFocusToVisibleEditors(): void {
+  for (const editor of vscode.window.visibleTextEditors) {
+    applyLanguageFocusToEditor(editor);
+  }
+  updateFocusStatusBar();
+}
 
 function toVscodePosition(pos: LspPosition): vscode.Position {
   return new vscode.Position(pos.line, pos.character);
@@ -268,8 +313,82 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   langStatusItem = langStatus;
 
+  dimDecorationType = vscode.window.createTextEditorDecorationType({
+    opacity: "0.28",
+  });
+  focusStatusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 95);
+  focusStatusBarItem.command = "aspLsp.selectLanguageFocus";
+  focusStatusBarItem.tooltip = vscode.env.language.startsWith("ja")
+    ? "クリックして Classic ASP のフォーカス言語を切り替え"
+    : "Click to switch Classic ASP focused language";
+
   context.subscriptions.push(
     langStatus,
+    dimDecorationType,
+    focusStatusBarItem,
+    vscode.window.onDidChangeActiveTextEditor(() => {
+      applyLanguageFocusToVisibleEditors();
+    }),
+    vscode.window.onDidChangeVisibleTextEditors(() => {
+      applyLanguageFocusToVisibleEditors();
+    }),
+    vscode.workspace.onDidChangeTextDocument((event) => {
+      if (currentFocusMode === "all" || event.document.languageId !== "classic-asp") {
+        return;
+      }
+      for (const editor of vscode.window.visibleTextEditors) {
+        if (editor.document === event.document) {
+          applyLanguageFocusToEditor(editor);
+        }
+      }
+    }),
+    vscode.commands.registerCommand("aspLsp.selectLanguageFocus", async () => {
+      const isJa = vscode.env.language.startsWith("ja");
+      const items: Array<vscode.QuickPickItem & { mode: AspLanguageFocusMode }> = [
+        {
+          label: isJa ? "すべて通常表示" : "All (Normal)",
+          description: isJa ? "すべての言語を通常表示" : "Show all languages normally",
+          mode: "all",
+        },
+        {
+          label: "VBScript",
+          description: isJa
+            ? '<% ... %> / <script runat="server">'
+            : "<% ... %> and server VBScript",
+          mode: "vb",
+        },
+        {
+          label: "HTML",
+          description: isJa ? "HTML マークアップのみ通常表示" : "HTML markup only",
+          mode: "html",
+        },
+        {
+          label: "JavaScript",
+          description: isJa ? "<script> 内の JS のみ通常表示" : "JavaScript inside <script>",
+          mode: "js",
+        },
+        {
+          label: "CSS",
+          description: isJa ? "<style> 内の CSS のみ通常表示" : "CSS inside <style>",
+          mode: "css",
+        },
+      ];
+      for (const item of items) {
+        if (item.mode === currentFocusMode) {
+          item.label = `$(check) ${item.label}`;
+        }
+      }
+      const picked = await vscode.window.showQuickPick(items, {
+        placeHolder: isJa
+          ? "通常表示する言語を選択（他の言語は薄く表示されます）"
+          : "Select language to focus (other languages will be dimmed)",
+      });
+      if (!picked) {
+        return;
+      }
+      currentFocusMode = picked.mode;
+      applyLanguageFocusToVisibleEditors();
+    }),
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
       if (client !== undefined && activeServerIsWasm) {
         await stopClient();
