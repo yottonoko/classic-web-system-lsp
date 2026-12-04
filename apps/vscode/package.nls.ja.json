@@ -8,7 +8,7 @@
   "command.toggleBlockComment.title": "Classic ASP LSP: ブロックコメントの切り替え",
   "command.showReferences.title": "Classic ASP LSP: 参照を表示",
   "command.selectLanguageFocus.title": "Classic ASP: 表示する言語をフォーカス（他言語を薄く表示）",
-  "command.focusLanguage.all.title": "すべて通常表示",
+  "command.focusLanguage.all.title": "通常表示（すべて）",
   "command.focusLanguage.auto.title": "自動（カーソル位置の言語）",
   "command.focusLanguage.vb.title": "VBScript",
   "command.focusLanguage.html.title": "HTML",

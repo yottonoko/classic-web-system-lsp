@@ -95,7 +95,7 @@ describe("extension manifest & localization", () => {
   );
 
   it("registers classic-asp and vbscript languages and grammars", () => {
-    expect(pkg.version).toBe("0.12.19");
+    expect(pkg.version).toBe("0.12.20");
     const langIds = pkg.contributes.languages.map((l: { id: string }) => l.id);
     expect(langIds).toEqual(["classic-asp", "vbscript"]);
     for (const grammar of pkg.contributes.grammars) {
@@ -232,7 +232,7 @@ describe("formatIndexProgressStatus", () => {
   it("registers editor/title language focus dropdown submenu and tag-embedded VB scopes", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(extensionRoot, "package.json"), "utf8")) as {
       contributes: {
-        commands: Array<{ command: string; icon?: string }>;
+        commands: Array<{ command: string; icon?: string; toggled?: string }>;
         submenus?: Array<{ id: string; icon?: string }>;
         menus: Record<string, Array<{ command?: string; submenu?: string; when?: string }>>;
       };
@@ -243,11 +243,32 @@ describe("formatIndexProgressStatus", () => {
       ),
     ).toBe(true);
     expect(
+      pkg.contributes.submenus?.some(
+        (s) => s.id === "aspLsp.languageFocusMenuActive" && s.icon === "$(filter-filled)",
+      ),
+    ).toBe(true);
+    expect(
       pkg.contributes.menus["editor/title"]?.some(
-        (m) => m.submenu === "aspLsp.languageFocusMenu" && m.when === "editorLangId == classic-asp",
+        (m) =>
+          m.submenu === "aspLsp.languageFocusMenu" &&
+          m.when === "editorLangId == classic-asp && !aspLsp.focusActive",
+      ),
+    ).toBe(true);
+    expect(
+      pkg.contributes.menus["editor/title"]?.some(
+        (m) =>
+          m.submenu === "aspLsp.languageFocusMenuActive" &&
+          m.when === "editorLangId == classic-asp && aspLsp.focusActive",
       ),
     ).toBe(true);
     for (const mode of ["all", "auto", "vb", "html", "js", "css"]) {
+      expect(
+        pkg.contributes.commands.some(
+          (c) =>
+            c.command === `aspLsp.focusLanguage.${mode}` &&
+            c.toggled === `aspLsp.focusMode == '${mode}'`,
+        ),
+      ).toBe(true);
       expect(
         pkg.contributes.menus["aspLsp.languageFocusMenu"]?.some(
           (m) => m.command === `aspLsp.focusLanguage.${mode}`,
