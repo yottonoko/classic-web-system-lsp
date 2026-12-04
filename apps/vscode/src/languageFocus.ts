@@ -1,5 +1,5 @@
 export type AspLanguageKind = "vb" | "html" | "js" | "css";
-export type AspLanguageFocusMode = "all" | AspLanguageKind;
+export type AspLanguageFocusMode = "all" | "auto" | AspLanguageKind;
 
 export interface LanguageSpan {
   lang: AspLanguageKind;
@@ -228,17 +228,42 @@ export function classifyAspLanguageRegions(text: string): LanguageSpan[] {
   return spans;
 }
 
-export function computeDimSpans(
-  text: string,
-  mode: AspLanguageFocusMode,
+export function languageAtOffset(
+  regions: readonly LanguageSpan[],
+  offset: number,
+): AspLanguageKind {
+  if (regions.length === 0) {
+    return "html";
+  }
+  if (offset >= regions[regions.length - 1].end) {
+    return regions[regions.length - 1].lang;
+  }
+  let lo = 0;
+  let hi = regions.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const r = regions[mid];
+    if (offset < r.start) {
+      hi = mid - 1;
+    } else if (offset >= r.end) {
+      lo = mid + 1;
+    } else {
+      return r.lang;
+    }
+  }
+  return "html";
+}
+
+export function computeDimSpansFromRegions(
+  regions: readonly LanguageSpan[],
+  activeLang: AspLanguageKind | null,
 ): Array<{ start: number; end: number }> {
-  if (mode === "all") {
+  if (activeLang === null) {
     return [];
   }
-  const regions = classifyAspLanguageRegions(text);
   const dimmed: Array<{ start: number; end: number }> = [];
   for (const r of regions) {
-    if (r.lang === mode) {
+    if (r.lang === activeLang) {
       continue;
     }
     const prev = dimmed[dimmed.length - 1];
@@ -249,4 +274,17 @@ export function computeDimSpans(
     }
   }
   return dimmed;
+}
+
+export function computeDimSpans(
+  text: string,
+  mode: AspLanguageFocusMode,
+  cursorOffset = 0,
+): Array<{ start: number; end: number }> {
+  if (mode === "all") {
+    return [];
+  }
+  const regions = classifyAspLanguageRegions(text);
+  const target: AspLanguageKind = mode === "auto" ? languageAtOffset(regions, cursorOffset) : mode;
+  return computeDimSpansFromRegions(regions, target);
 }
