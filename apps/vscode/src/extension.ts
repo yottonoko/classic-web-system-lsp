@@ -47,6 +47,7 @@ const restartPolicy = createRestartPolicy();
 let currentFocusMode: AspLanguageFocusMode = "all";
 let dimDecorationType: vscode.TextEditorDecorationType | undefined;
 let focusStatusBarItem: vscode.StatusBarItem | undefined;
+let focusUpdateTimer: ReturnType<typeof setTimeout> | undefined;
 
 function applyLanguageFocusToEditor(editor: vscode.TextEditor): void {
   if (!dimDecorationType) {
@@ -336,11 +337,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (currentFocusMode === "all" || event.document.languageId !== "classic-asp") {
         return;
       }
-      for (const editor of vscode.window.visibleTextEditors) {
-        if (editor.document === event.document) {
-          applyLanguageFocusToEditor(editor);
-        }
+      if (focusUpdateTimer !== undefined) {
+        clearTimeout(focusUpdateTimer);
       }
+      focusUpdateTimer = setTimeout(() => {
+        focusUpdateTimer = undefined;
+        for (const editor of vscode.window.visibleTextEditors) {
+          if (editor.document === event.document) {
+            applyLanguageFocusToEditor(editor);
+          }
+        }
+      }, 50);
     }),
     vscode.commands.registerCommand("aspLsp.selectLanguageFocus", async () => {
       const isJa = vscode.env.language.startsWith("ja");
@@ -533,5 +540,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 }
 
 export async function deactivate(): Promise<void> {
+  if (focusUpdateTimer !== undefined) {
+    clearTimeout(focusUpdateTimer);
+    focusUpdateTimer = undefined;
+  }
   await stopClient();
 }
