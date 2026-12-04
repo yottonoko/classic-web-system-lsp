@@ -42,6 +42,15 @@ export interface AspLspSettings {
     scopeMarkers: boolean;
   };
   onTypeFormatting: boolean;
+  format: {
+    normalizeKeywords: boolean;
+    indentWidth: number;
+    insertSpaces: "auto" | "spaces" | "tabs";
+    flushDelimiters: boolean;
+    printWidth: number;
+    singleQuote: boolean;
+    semi: boolean;
+  };
   html: {
     linkedEditing: boolean;
   };
@@ -79,6 +88,15 @@ export function readAspLspSettings(section = "aspLsp"): AspLspSettings {
       scopeMarkers: cfg.get<boolean>("inlayHints.scopeMarkers", true),
     },
     onTypeFormatting: cfg.get<boolean>("onTypeFormatting", true),
+    format: {
+      normalizeKeywords: cfg.get<boolean>("format.normalizeKeywords", true),
+      indentWidth: cfg.get<number>("format.indentWidth", 0),
+      insertSpaces: cfg.get<"auto" | "spaces" | "tabs">("format.insertSpaces", "auto"),
+      flushDelimiters: cfg.get<boolean>("format.flushDelimiters", true),
+      printWidth: cfg.get<number>("format.printWidth", 100),
+      singleQuote: cfg.get<boolean>("format.singleQuote", false),
+      semi: cfg.get<boolean>("format.semi", true),
+    },
     html: {
       linkedEditing: cfg.get<boolean>("html.linkedEditing", true),
     },

@@ -1,7 +1,7 @@
 {
   "name": "classic-asp-lsp",
   "displayName": "Classic ASP LSP",
-  "version": "0.12.22",
+  "version": "0.12.23",
   "private": true,
   "description": "%extension.description%",
   "categories": [
@@ -465,6 +465,48 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "%config.onTypeFormatting.description%"
+        },
+        "aspLsp.format.normalizeKeywords": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.format.normalizeKeywords.description%"
+        },
+        "aspLsp.format.indentWidth": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "%config.format.indentWidth.description%"
+        },
+        "aspLsp.format.insertSpaces": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "spaces",
+            "tabs"
+          ],
+          "default": "auto",
+          "description": "%config.format.insertSpaces.description%"
+        },
+        "aspLsp.format.flushDelimiters": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.format.flushDelimiters.description%"
+        },
+        "aspLsp.format.printWidth": {
+          "type": "number",
+          "default": 100,
+          "minimum": 40,
+          "description": "%config.format.printWidth.description%"
+        },
+        "aspLsp.format.singleQuote": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.format.singleQuote.description%"
+        },
+        "aspLsp.format.semi": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.format.semi.description%"
         },
         "aspLsp.html.linkedEditing": {
           "type": "boolean",

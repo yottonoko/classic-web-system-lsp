@@ -226,9 +226,15 @@ export function classifyAspLanguageRegions(text: string): LanguageSpan[] {
               }
               const isEvent = /^on[a-z]+$/i.test(attrName);
               const isStyle = /^style$/i.test(attrName);
+              const jsUrlMatch = /^\s*javascript:/i.exec(text.slice(valStart, valEnd));
               if (isEvent || isStyle) {
                 pushSpan(spans, "html", segStart, valStart);
                 scanBodyWithAspBlocks(text, valStart, valEnd, isEvent ? "js" : "css", spans);
+                segStart = valEnd;
+              } else if (jsUrlMatch) {
+                const jsStart = valStart + jsUrlMatch[0].length;
+                pushSpan(spans, "html", segStart, jsStart);
+                scanBodyWithAspBlocks(text, jsStart, valEnd, "js", spans);
                 segStart = valEnd;
               } else {
                 pushSpan(spans, "html", segStart, valStart);

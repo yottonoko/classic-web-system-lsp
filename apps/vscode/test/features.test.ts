@@ -334,4 +334,14 @@ describe("ASP language focus / dim regions", () => {
     const jsFocus = computeFocusSpansFromRegions(regions, "js");
     expect(jsFocus.map((s) => html.slice(s.start, s.end))).toEqual(["doSave()"]);
   });
+
+  it("classifies href='javascript:...' URLs as js", () => {
+    const html = '<a href="javascript:doSave(<%= id %>)">Go</a>';
+    const regions = classifyAspLanguageRegions(html).map((r) => ({
+      lang: r.lang,
+      text: html.slice(r.start, r.end),
+    }));
+    expect(regions.some((r) => r.lang === "js" && r.text === "doSave(")).toBe(true);
+    expect(regions.some((r) => r.lang === "vb" && r.text === "<%= id %>")).toBe(true);
+  });
 });
