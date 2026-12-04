@@ -8,6 +8,8 @@
     { "include": "#style-attribute-single" },
     { "include": "#event-attribute-double" },
     { "include": "#event-attribute-single" },
+    { "include": "#javascript-url-attribute-double" },
+    { "include": "#javascript-url-attribute-single" },
     { "include": "#asp-attribute-double" },
     { "include": "#asp-attribute-single" },
     { "include": "#asp-expression" },
@@ -101,6 +103,48 @@
         "1": { "name": "entity.other.attribute-name.html" },
         "2": { "name": "punctuation.separator.key-value.html" },
         "3": { "name": "punctuation.definition.string.begin.html" }
+      },
+      "end": "'",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.html" }
+      },
+      "contentName": "source.js.embedded.html",
+      "patterns": [
+        { "include": "#asp-expression" },
+        { "include": "#asp-directive" },
+        { "include": "#asp-block" },
+        { "include": "source.js" }
+      ]
+    },
+    "javascript-url-attribute-double": {
+      "name": "meta.attribute.javascript-url.html",
+      "begin": "(?i)\\b(href|action|formaction)\\b\\s*(=)\\s*(\")(\\s*javascript:)",
+      "beginCaptures": {
+        "1": { "name": "entity.other.attribute-name.html" },
+        "2": { "name": "punctuation.separator.key-value.html" },
+        "3": { "name": "punctuation.definition.string.begin.html" },
+        "4": { "name": "storage.type.scheme.javascript.html" }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.html" }
+      },
+      "contentName": "source.js.embedded.html",
+      "patterns": [
+        { "include": "#asp-expression" },
+        { "include": "#asp-directive" },
+        { "include": "#asp-block" },
+        { "include": "source.js" }
+      ]
+    },
+    "javascript-url-attribute-single": {
+      "name": "meta.attribute.javascript-url.html",
+      "begin": "(?i)\\b(href|action|formaction)\\b\\s*(=)\\s*(')(\\s*javascript:)",
+      "beginCaptures": {
+        "1": { "name": "entity.other.attribute-name.html" },
+        "2": { "name": "punctuation.separator.key-value.html" },
+        "3": { "name": "punctuation.definition.string.begin.html" },
+        "4": { "name": "storage.type.scheme.javascript.html" }
       },
       "end": "'",
       "endCaptures": {
